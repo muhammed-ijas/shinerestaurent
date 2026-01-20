@@ -1,29 +1,74 @@
 import { motion } from 'framer-motion';
-
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 
 const Hero = () => {
   const [currentVideo, setCurrentVideo] = useState(0);
-  const videoRef = useRef(null);
-  const videos = ['/video1.mp4', '/video2.mp4','/video3.mp4'];
+  const [isLoading, setIsLoading] = useState(true);
+  const videoRefs = useRef([]);
+  const containerRefs = useRef([]);
+  const videos = ['/video1.mp4', '/video2.mp4', '/video3.mp4'];
 
+  // Preload all videos on component mount
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    videos.forEach((src, index) => {
+      const video = document.createElement('video');
+      video.src = src;
+      video.preload = 'auto';
+      video.muted = true;
+      video.playsInline = true;
+      video.className = 'w-full h-full object-cover';
+      videoRefs.current[index] = video;
+    });
 
-    const handleVideoEnd = () => {
-      setCurrentVideo((prev) => (prev + 1) % videos.length);
-    };
-
-    video.addEventListener('ended', handleVideoEnd);
-    return () => video.removeEventListener('ended', handleVideoEnd);
+    // Start playing the first video once it's loaded
+    const firstVideo = videoRefs.current[0];
+    if (firstVideo) {
+      firstVideo.addEventListener('canplaythrough', () => {
+        setIsLoading(false);
+        firstVideo.play().catch(err => console.log('Autoplay prevented:', err));
+      }, { once: true });
+    }
   }, []);
 
+  // Handle video transitions
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.load();
-      videoRef.current.play().catch(err => console.log('Autoplay prevented:', err));
+    const currentVid = videoRefs.current[currentVideo];
+    if (!currentVid) return;
+
+    const handleVideoEnd = () => {
+      const nextIndex = (currentVideo + 1) % videos.length;
+      const nextVideo = videoRefs.current[nextIndex];
+      
+      // Preload next video if not already loaded
+      if (nextVideo && nextVideo.readyState < 3) {
+        nextVideo.load();
+      }
+      
+      setCurrentVideo(nextIndex);
+    };
+
+    currentVid.addEventListener('ended', handleVideoEnd);
+    return () => currentVid.removeEventListener('ended', handleVideoEnd);
+  }, [currentVideo, videos.length]);
+
+  // Play current video and append to DOM
+  useEffect(() => {
+    const video = videoRefs.current[currentVideo];
+    const container = containerRefs.current[currentVideo];
+    
+    if (video && container) {
+      // Clear container and append video
+      container.innerHTML = '';
+      container.appendChild(video);
+      
+      if (video.readyState >= 3) {
+        video.currentTime = 0;
+        video.play().catch(err => console.log('Play error:', err));
+      } else {
+        video.addEventListener('canplaythrough', () => {
+          video.play().catch(err => console.log('Play error:', err));
+        }, { once: true });
+      }
     }
   }, [currentVideo]);
 
@@ -52,25 +97,44 @@ const Hero = () => {
   };
 
   return (
-    <div className="relative h-screen overflow-hidden">
+    <div className="relative h-screen overflow-hidden bg-black">
       
-      {/* Full Screen Background Video */}
+      {/* Loading State */}
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black z-20">
+          <div className="text-center">
+            <img 
+              src="/logo.png" 
+              alt="Loading..." 
+              className="w-24 h-24 mx-auto mb-4 animate-pulse"
+            />
+            <p className="text-orange-400 text-sm">Loading experience...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Video Containers - All preloaded */}
       <div className="absolute inset-0">
-        <video 
-          ref={videoRef}
-          src={videos[currentVideo]}
-          className="w-full h-full object-cover"
-          autoPlay
-          muted
-          playsInline
-        />
+        {videos.map((src, index) => (
+          <div
+            key={src}
+            ref={(el) => containerRefs.current[index] = el}
+            className="absolute inset-0 transition-opacity duration-500"
+            style={{
+              opacity: currentVideo === index ? 1 : 0,
+              pointerEvents: currentVideo === index ? 'auto' : 'none',
+            }}
+          >
+            {/* Video will be inserted here by useEffect */}
+          </div>
+        ))}
         
         {/* Black Gradient Overlay on Right Side */}
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/40 to-black/70 lg:from-transparent lg:via-black/50 lg:to-black/80"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-black/40 to-black/70 lg:from-transparent lg:via-black/50 lg:to-black/80 pointer-events-none"></div>
       </div>
 
       {/* Content on Top */}
-      <div className="relative h-full flex items-center">
+      <div className="relative h-full flex items-center z-10">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-6 lg:gap-10">
             
@@ -153,15 +217,15 @@ const Hero = () => {
                 variants={itemVariants}
                 className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start pt-2"
               >
-                <Link
-                  to='/menu'
+                <a
+                  href="/menu"
                   className="bg-orange-600 text-white px-8 py-3 rounded hover:bg-orange-700 transition-all duration-300 font-medium shadow-lg hover:shadow-xl inline-block text-center text-sm relative overflow-hidden group"
                 >
                   <span className="relative z-10">View Menu</span>
                   <span className="absolute inset-0 bg-gradient-to-r from-orange-700 to-orange-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></span>
-                </Link>
+                </a>
                 <a
-                  href="tel:+919876543210"
+                  href="tel:+917510121060"
                   className="border-2 border-orange-400 text-orange-400 px-8 py-3 rounded hover:bg-orange-400 hover:text-white transition-all duration-300 font-medium inline-block text-center text-sm backdrop-blur-sm relative overflow-hidden group"
                 >
                   <span className="relative z-10 transition-transform duration-300 group-hover:scale-110 inline-block">Call Now</span>
@@ -173,6 +237,22 @@ const Hero = () => {
 
           </div>
         </div>
+      </div>
+
+      {/* Video Indicators */}
+      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+        {videos.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentVideo(index)}
+            className={`w-2 h-2 rounded-full transition-all duration-300 ${
+              currentVideo === index 
+                ? 'bg-orange-400 w-8' 
+                : 'bg-white/50 hover:bg-white/80'
+            }`}
+            aria-label={`Go to video ${index + 1}`}
+          />
+        ))}
       </div>
 
     </div>

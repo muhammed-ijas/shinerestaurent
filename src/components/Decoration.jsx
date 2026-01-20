@@ -39,7 +39,7 @@ const ScrollDecoration = () => {
         <motion.div
           className="absolute top-20 left-10 w-48 h-48 md:w-64 md:h-64 lg:w-80 lg:h-80"
           initial={{ opacity: 0, x: -100, rotate: -15 }}
-          whileInView={{ opacity: 0.15, x: 0, rotate: 0 }}
+          whileInView={{ opacity: 0.4, x: 0, rotate: 0 }}
           transition={{ duration: 1.5, ease: "easeOut" }}
           viewport={{ once: true }}
           style={{ y: foodY }}
@@ -63,7 +63,7 @@ const ScrollDecoration = () => {
         <motion.div
           className="absolute bottom-40 left-20 w-44 h-44 md:w-60 md:h-60 lg:w-72 lg:h-72"
           initial={{ opacity: 0, y: 100, rotate: -10 }}
-          whileInView={{ opacity: 0.1, y: 0, rotate: 0 }}
+          whileInView={{ opacity: 0.2, y: 0, rotate: 0 }}
           transition={{ duration: 1.5, delay: 0.4, ease: "easeOut" }}
           viewport={{ once: true }}
           style={{ y: foodY }}
