@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { Clock, MapPin, Phone, Utensils, Award, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const About = () => {
   const locations = [
@@ -8,14 +9,16 @@ const About = () => {
       image: "/poonoor1.webp",
       address: "SH34, Near South Indian Bank",
       hours: "6:30 AM – 12:00 AM",
-      phone: "+91 98765 43210"
+      phone: "+91 98765 43210",
+      mapUrl: "https://maps.app.goo.gl/e9qd2EKySDDdSUuj6?g_st=aw"
     },
     {
       name: "Thamarassery",
       image: "/tamarassery1.webp",
       address: "NH 212, Near Old Bus Stand",
       hours: "7:00 AM – 12:00 AM",
-      phone: "+91 98765 43210"
+      phone: "+91 98765 43210",
+      mapUrl: "https://maps.app.goo.gl/xee5kER6KHtrrucR9?g_st=aw"
     }
   ];
 
@@ -117,7 +120,6 @@ const About = () => {
                     <Clock className="w-4 h-4 text-orange-700 mt-0.5 flex-shrink-0" />
                     <p className="text-stone-700">{location.hours}</p>
                   </div>
-                 
                 </div>
 
                 <div className="flex gap-2 mt-4">
@@ -127,19 +129,19 @@ const About = () => {
                   >
                     Call
                   </a>
-                  <a
-                    href="#directions"
+                  <Link
+                    to={location.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="flex-1 text-center border border-orange-700 text-orange-700 px-4 py-2 rounded-lg hover:bg-orange-700 hover:text-white transition-all text-sm font-medium"
                   >
                     Directions
-                  </a>
+                  </Link>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
-
-       
 
       </div>
     </div>
